@@ -1,82 +1,83 @@
-# To-Do-List
 import os
 
-TASK_FILE = "tasks.txt"
+TASKS_FILE = "tasks.txt"
 
 def load_tasks():
     tasks = []
-    if os.path.exists(TASK_FILE):
-        with open(TASK_FILE, "r") as file:
+    if os.path.exists(TASKS_FILE):
+        with open(TASKS_FILE, "r") as file:
             for line in file:
-                task, status = line.strip().split("||")
-                tasks.append({"task": task, "done": status == "True"})
+                tasks.append(line.strip())
     return tasks
 
 def save_tasks(tasks):
-    with open(TASK_FILE, "w") as file:
-        for t in tasks:
-            file.write(f"{t['task']}||{t['done']}\n")
+    with open(TASKS_FILE, "w") as file:
+        for task in tasks:
+            file.write(task + "\n")
 
-def add_task(tasks):
-    task = input("Enter task description: ")
-    tasks.append({"task": task, "done": False})
-    print("Task added.")
+# Add a new task
+def add_task(tasks, task):
+    tasks.append(task)
+    print(f"Task '{task}' added.")
 
-def delete_task(tasks):
-    display_tasks(tasks)
-    try:
-        index = int(input("Enter task number to delete: ")) - 1
-        if 0 <= index < len(tasks):
-            removed = tasks.pop(index)
-            print(f"Deleted: {removed['task']}")
+def delete_task(tasks, index):
+    if 0 <= index < len(tasks):
+        removed = tasks.pop(index)
+        print(f"Task '{removed}' deleted.")
+    else:
+        print("Invalid task number.")
+
+def complete_task(tasks, index):
+    if 0 <= index < len(tasks):
+        if not tasks[index].endswith(" (completed)"):
+            tasks[index] += " (completed)"
+            print(f"Task '{tasks[index]}' marked as completed.")
         else:
-            print("Invalid task number.")
-    except ValueError:
-        print("Please enter a valid number.")
+            print("Task already completed.")
+    else:
+        print("Invalid task number.")
 
-def mark_completed(tasks):
-    display_tasks(tasks)
-    try:
-        index = int(input("Enter task number to mark as completed: ")) - 1
-        if 0 <= index < len(tasks):
-            tasks[index]["done"] = True
-            print(f"Marked as completed: {tasks[index]['task']}")
-        else:
-            print("Invalid task number.")
-    except ValueError:
-        print("Please enter a valid number.")
-
+# Display all tasks
 def display_tasks(tasks):
     if not tasks:
-        print("No tasks to show.")
-        return
-    print("\nTo-Do List:")
-    for i, t in enumerate(tasks, start=1):
-        status = "✔️" if t["done"] else "❌"
-        print(f"{i}. [{status}] {t['task']}")
-    print()
+        print("No tasks found.")
+    else:
+        print("\nYour To-Do List:")
+        for i, task in enumerate(tasks, start=1):
+            print(f"{i}. {task}")
 
 def main():
     tasks = load_tasks()
-
+    
     while True:
-        print("\n--- To-Do List Menu ---")
-        print("1. Add Task")
-        print("2. Delete Task")
-        print("3. Mark Task as Completed")
-        print("4. View Tasks")
+        print("\n--- To-Do List Manager ---")
+        print("1. View Tasks")
+        print("2. Add Task")
+        print("3. Delete Task")
+        print("4. Mark Task as Completed")
         print("5. Exit")
-
-        choice = input("Enter choice (1-5): ")
-
+        
+        choice = input("Enter your choice: ")
+        
         if choice == "1":
-            add_task(tasks)
+            display_tasks(tasks)
         elif choice == "2":
-            delete_task(tasks)
+            task = input("Enter a new task: ")
+            add_task(tasks, task)
         elif choice == "3":
-            mark_completed(tasks)
+            display_tasks(tasks)
+            try:
+                index = int(input("Enter task number to delete: ")) - 1
+                delete_task(tasks, index)
+            except ValueError:
+                print("Invalid input. Please enter a number.")
         elif choice == "4":
             display_tasks(tasks)
+            try:
+                index = int(input("Enter task number to mark as completed: ")) - 1
+                complete_task(tasks, index)
+            except ValueError:
+                print("Invalid input. Please enter a number.")
         elif choice == "5":
             save_tasks(tasks)
             print("Tasks saved. Goodbye!")
